@@ -2,7 +2,7 @@ export const DATA = {
   name: { first: "Sharini", last: "Nirmalan" },
   initials: "<SN/>",
   tagline: "Software Engineer · .NET · Cloud · Secure Systems",
-  cvUrl: "https://drive.google.com/file/d/1lRlvC_X4-YOmTU562wu93_B953o9Uytt/view?usp=sharing",
+  cvUrl: "https://drive.google.com/file/d/1P6GA0KmTiUSzNdABUkyKOSCMd3et6sXv/view?usp=sharing",
   contact: {
     email: "nirmalan.sharini@gmail.com",
     linkedin: "https://linkedin.com/in/sharini-nirmalan-5081a0322",
