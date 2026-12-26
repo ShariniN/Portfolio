@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { DATA, buildSystemPrompt } from '../data/portfolioData';
+import { DATA } from '../data/portfolioData';
 import { mdToHtml } from '../utils/helpers';
 
 const SUGGESTIONS = [
@@ -17,12 +17,10 @@ export default function Chatbot() {
   const [input, setInput]   = useState("");
   const [loading, setLoad]  = useState(false);
   const [showSug, setShowSug] = useState(true);
+  const [online, setOnline] = useState(true);
   const endRef   = useRef(null);
   const inputRef = useRef(null);
   const history  = useRef([]);
-  const sysPrompt = useRef(buildSystemPrompt());
-
-  const API_KEY = import.meta.env.VITE_GEMINI_API_KEY;
 
   useEffect(() => {
     if (open) {
@@ -39,46 +37,35 @@ export default function Chatbot() {
     setMsgs(p=>[...p,{role:"user",text:q}]);
     setLoad(true);
 
-    // If no API key is configured, provide a helpful fallback
-    if (!API_KEY) {
-      setMsgs(p=>[...p,{role:"bot",text:`I'm currently offline. You can reach Sharini directly at **${DATA.contact.email}** or check out her [GitHub](${DATA.contact.github}) and [LinkedIn](${DATA.contact.linkedin}).`}]);
-      setLoad(false);
-      return;
-    }
-
-    history.current.push({role:"user",parts:[{text:q}]});
+    // The request goes to our own /api/chat endpoint, which holds the API key server-side.
+    history.current.push({role:"user",text:q});
     try {
-      const res = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${API_KEY}`,
-        {
-          method:"POST",
-          headers:{"Content-Type":"application/json"},
-          body: JSON.stringify({
-            system_instruction: { parts:[{text: sysPrompt.current}] },
-            contents: history.current,
-            generationConfig: { maxOutputTokens:600, temperature:0.7 }
-          })
-        }
-      );
-      const data = await res.json();
-      if (!res.ok) {
-        console.error("Gemini API Error:", data);
-        throw new Error(data?.error?.message || "API request failed");
-      }
-      
-      const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text
-        ?? "Sorry, I couldn't process that right now. Please try again.";
-      history.current.push({role:"model",parts:[{text:reply}]});
-      setMsgs(p=>[...p,{role:"bot",text:reply}]);
+      const res = await fetch("/api/chat", {
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body: JSON.stringify({ messages: history.current.slice(-20) })
+      });
+      const data = await res.json().catch(()=>({}));
+      if (!res.ok) throw new Error(data?.error || "request_failed");
+
+      setOnline(true);
+      history.current.push({role:"model",text:data.reply});
+      setMsgs(p=>[...p,{role:"bot",text:data.reply}]);
     } catch (err) {
       console.error(err);
       history.current.pop(); // Remove the user message if it failed
-      
-      const isOverloaded = err.message && err.message.toLowerCase().includes("high demand");
-      const errText = isOverloaded 
-        ? "I'm currently experiencing high demand and couldn't process that. Please try again in a moment, or reach out to Sharini directly at " + DATA.contact.email
-        : "Something went wrong connecting. Please reach out to Sharini directly at " + DATA.contact.email;
-        
+
+      let errText = "Something went wrong connecting. Please reach out to Sharini directly at " + DATA.contact.email;
+      if (err.message === "offline") {
+        // No API key is configured on the server
+        setOnline(false);
+        errText = `I'm currently offline. You can reach Sharini directly at **${DATA.contact.email}** or check out her [GitHub](${DATA.contact.github}) and [LinkedIn](${DATA.contact.linkedin}).`;
+      } else if (err.message === "busy") {
+        errText = "I'm currently experiencing high demand and couldn't process that. Please try again in a moment, or reach out to Sharini directly at " + DATA.contact.email;
+      } else if (err.message === "rate_limited") {
+        errText = "That's a lot of messages in a short time. Please try again in a minute.";
+      }
+
       setMsgs(p=>[...p,{role:"bot",text:errText}]);
     } finally {
       setLoad(false);
@@ -100,7 +87,7 @@ export default function Chatbot() {
           <div className="chead">
             <div className="chead-l">
               <div className="cavatar">{"<SN/>"}</div>
-              <div><div className="cname">Portfolio Assistant</div><div className="cstatus">{API_KEY ? "Online" : "Offline"}</div></div>
+              <div><div className="cname">Portfolio Assistant</div><div className="cstatus">{online ? "Online" : "Offline"}</div></div>
             </div>
             <button className="cclose" onClick={()=>setOpen(false)}>✕</button>
           </div>
