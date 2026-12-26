@@ -27,7 +27,7 @@ export default function Nav({ active }) {
         <span/><span/><span/>
       </button>
       {menu && (
-        <div style={{position:"fixed",inset:0,background:"rgba(8,8,11,.97)",zIndex:300,display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",gap:"2rem"}}>
+        <div style={{position:"fixed",inset:0,background:"rgba(6,9,13,.97)",zIndex:300,display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",gap:"2rem"}}>
           <button onClick={()=>setMenu(false)} style={{position:"absolute",top:"1.5rem",right:"1.5rem",background:"none",border:"none",color:"var(--muted)",fontSize:"1.5rem",cursor:"none"}}>✕</button>
           {links.map(([h,l]) => <a key={h} href={h} onClick={()=>setMenu(false)} style={{fontFamily:"var(--mono)",fontSize:"1.2rem",color:"var(--text)",textDecoration:"none"}}>{l}</a>)}
           <a href="#contact" onClick={()=>setMenu(false)} className="btn btnp">Contact</a>
