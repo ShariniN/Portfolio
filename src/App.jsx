@@ -10,11 +10,25 @@ import Experience from './components/Experience';
 import Projects from './components/Projects';
 import Certs from './components/Certs';
 import Contact from './components/Contact';
+import Terminal from './components/Terminal';
 import Chatbot from './components/Chatbot';
 import { Analytics } from '@vercel/analytics/react';
 
 export default function App() {
   const [active, setActive] = useState("home");
+  const [terminal, setTerminal] = useState(false);
+
+  // The backtick key opens the terminal, unless the visitor is typing somewhere.
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.key !== "`" || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.target.closest?.("input:not([type=range]),textarea")) return;
+      e.preventDefault();
+      setTerminal(true);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
 
   useEffect(() => {
     document.title = "Sharini Nirmalan — Software Engineer";
@@ -46,7 +60,7 @@ export default function App() {
   return (
     <>
       <Cursor/>
-      <Nav active={active}/>
+      <Nav active={active} onTerminal={() => setTerminal(true)}/>
       <main>
         <Hero/>
         <About/>
@@ -60,6 +74,7 @@ export default function App() {
       <footer className="footer">
         <p className="fc">© 2026 <em>Sharini Nirmalan</em>. All Rights Reserved.</p>
       </footer>
+      {terminal && <Terminal onClose={() => setTerminal(false)}/>}
       <Chatbot/>
       <Analytics/>
     </>

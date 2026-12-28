@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { DATA } from '../data/portfolioData';
 
-export default function Nav({ active }) {
+export default function Nav({ active, onTerminal }) {
   const [sc, setSc] = useState(false);
   const [menu, setMenu] = useState(false);
 
@@ -22,10 +22,13 @@ export default function Nav({ active }) {
       <ul className="pnl">
         {links.map(([h,l]) => <li key={h}><a href={h} className={active===h.slice(1)?"act":""}>{l}</a></li>)}
       </ul>
-      <a href="#contact" className="pncta">Contact</a>
-      <button className="phb" onClick={()=>setMenu(!menu)}>
-        <span/><span/><span/>
-      </button>
+      <div className="pnright">
+        <button className="pnterm" onClick={onTerminal} aria-label="Open terminal" title="Open terminal ( ` )">&gt;_</button>
+        <a href="#contact" className="pncta">Contact</a>
+        <button className="phb" aria-label="Menu" onClick={()=>setMenu(!menu)}>
+          <span/><span/><span/>
+        </button>
+      </div>
       {menu && (
         <div style={{position:"fixed",inset:0,background:"rgba(6,9,13,.97)",zIndex:300,display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",gap:"2rem"}}>
           <button onClick={()=>setMenu(false)} style={{position:"absolute",top:"1.5rem",right:"1.5rem",background:"none",border:"none",color:"var(--muted)",fontSize:"1.5rem",cursor:"none"}}>✕</button>
